@@ -4,6 +4,7 @@
     "references": [
         "Shop.Core",
         "Shop.Data",
+        "Shop.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

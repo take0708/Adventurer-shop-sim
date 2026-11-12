@@ -57,7 +57,7 @@ namespace Shop.Editor
             var merchantPanel = ui.AddComponent<MerchantPanel>();
             var modal = ui.AddComponent<ModalQueue>();
             var result = ui.AddComponent<ResultDialog>();
-            var submitter = ui.AddComponent<LogScoreSubmitter>();
+            var submitter = ui.AddComponent<UnityroomScoreSubmitter>();
             var font = ui.AddComponent<ImGuiFont>();
 
             Set(runner, "_database", db);

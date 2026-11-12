@@ -98,7 +98,7 @@ Adventurer-shop-sim/              ← Unity プロジェクト兼 Git リポジ�
 | `Shop.Data` | ScriptableObject の定義と、Core 用の値への変換 | Core |
 | `Shop.Game` | View・UI | Core, Data |
 | `Shop.Editor` | エディタ拡張（データのアセットを一式作る、シーンを組むなど）。`Scripts/Editor/`、エディタのときだけ | Core, Data, Game |
-| `Shop.Tests.EditMode` | Core のテストと、ScriptableObject の値の確認（K-09） | Core, Data |
+| `Shop.Tests.EditMode` | Core のテストと、ScriptableObject の値の確認（K-09）、unityroom の署名 | Core, Data, Game |
 
 ### 3.3 Core の主なクラス（案）
 
@@ -352,11 +352,11 @@ MCP で Play して確かめるときの注意:
 
 - 年末講評の境目を `BalanceDef` と `BalanceConfig` に置き、検証 V10 を足した（詳細設計 3.3 に追記）
 - 24 か月目の月末でも星の判定はする。そのとき `StarReachedMonth` は 25 になり、結果発表では「最後の月末に上がった」と出す
-- スコア送信は `LogScoreSubmitter`（ログだけ）。unityroom の送信（11.7）は M8
+- スコア送信は `LogScoreSubmitter`（ログだけ）。unityroom の送信（11.7）は M8（M8 で `UnityroomScoreSubmitter` に置き換えた）
 - ゲームの名前は仮（「（仮）冒険者の店」、T-10）。講評の文言も仮（T-10・T-13）
 - **比較テストの結果（2026-10-29）**: 最初は総売上の平均 33,696G、★5 に届かなかった。原因を調べ、`AutoPlayer` の買い方の誤り（先に見た品にお金を使い切る、拡張を先に買う、月の初めにしか仕入れない）を直すと 53,166G、★5 は 20 シード中 12 で 24 か月目ごろになった。残りの差は、仕入れ値を先に払う仕様と実時間の動き（品切れ・行列）による。詳しくは [balance.md](balance.md#シミュレーションと実ゲームの違い)。そのあと数値を調整し（初期資金 800G、必要評判 50・200・480・1050、棚に並ぶ数 4 / 10）、総売上の平均 65,583G、20 シードすべてが ★5（平均 21.9 か月目）で許容範囲に入った
 
-### M8 公開準備（2026-10-30 時点）
+### M8 公開準備（2026-11-12 時点）
 
 | 項目 | 状態 |
 |---|---|
@@ -365,7 +365,8 @@ MCP で Play して確かめるときの注意:
 | WebGL | ✓ `Shop/Build WebGL (Release)` / `(Development)`（`WebGLBuilder`）。Gzip、Decompression Fallback あり、960×600。出力は `Builds/WebGL`（Git に入れない）。リリースは約 18MB（wasm 11.9MB、data 6.2MB）。開発ビルドはデバッグ用のボタン（「D:」）が出る |
 | ブラウザでの確認 | ✓ ローカルの WebGL ビルドで、タイトル・配置モード・HUD・月末収支の日本語が出ることを確かめた（2026-10-30）。フォントは行が高いので、HUD とダイアログを高くし、品の一覧（仕入れ）をスクロールにした。⏸ はフォントにないので「\|\|」にした |
 | 大きさ | `com.unity.ai.inference` を外した（AI Assistant には必須でなく、Resources の推論用シェーダーがビルドに入っていた）。残りの大物はフォント 3.2MB、スプラッシュのロゴ 2.7MB、URP のフィルムグレインのテクスチャ約 2.5MB |
-| unityroom | 未。限定公開でのテスト、スコア送信（`UnityroomScoreSubmitter`、HMAC キー）は、unityroom のゲームページを作ってから |
+| スコア送信 | ✓ `UnityroomScoreSubmitter`（`LogScoreSubmitter` と置き換えた）。送り方は公式ライブラリ（unityroom-client-library v0.9.6、MIT）と同じで、自前で送る（ライブラリは結果を返さず、結果発表の「送信しました / できませんでした」が出せないため）。HMAC キーは `Assets/_Project/Secrets/Resources/unityroom_hmac.txt`（Git に入れない。base64 のキーを 1 行で書く）。ボード番号は Game シーンの UI のインスペクター（初期値 1）。エディタでは送らずにログだけ。署名のテスト 2 件 |
+| unityroom | 未。ゲームページ・スコアボード・HMAC キーの用意（ご自身で）と、限定公開でのテスト |
 
 ---
 
@@ -386,3 +387,4 @@ MCP で Play して確かめるときの注意:
 | 0.11 | 2026-10-29 | M7 の進み具合、比較テストの結果を追記。SampleScene を消した |
 | 0.12 | 2026-10-30 | M7 完了。数値の調整を記録 |
 | 0.13 | 2026-10-30 | M8 の進み具合（フォント、WebGL ビルド）を追記 |
+| 0.14 | 2026-11-12 | 推論パッケージを外した。スコア送信（`UnityroomScoreSubmitter`）。テストの参照に `Shop.Game` を足した（3.2） |

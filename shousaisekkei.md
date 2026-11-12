@@ -1219,11 +1219,15 @@ public sealed class GameRunner : MonoBehaviour
 - `CommentTable`（ScriptableObject、UI 側）に `CustomerResult` ごとのセリフの一覧と、買った品の系統で差し込む `{item}` を持つ
 - Core は結果と買った品だけを渡す。セリフ集（T-13）が決まるまでは仮の 1 行ずつ
 
-### 11.7 unityroom のスコア送信（要確認）
+### 11.7 unityroom のスコア送信
 
-- `UnityroomScoreSubmitter : MonoBehaviour, IScoreSubmitter`。unityroom の公式ライブラリ（unityroom-client-library）の送信 API を呼ぶ。ボード番号・書き込みモード（大きいほうを残す）はインスペクターで設定
-- HMAC キーは `Assets/_Project/Secrets/` のアセットから読む（Git に入れない kousei 6・7 章）。エディタではキーがなければ送らずにログだけ出す
-- ライブラリの導入方法と API の名前は公開前（M8）に最新の手順を確かめる
+- `UnityroomScoreSubmitter : MonoBehaviour, IScoreSubmitter`。ボード番号はインスペクターで設定（初期値 1）。書き込みモード（大きいほうを残す）は unityroom のスコアボードの設定で選ぶ
+- 送り方は公式ライブラリ（naichilab/unityroom-client-library v0.9.6、MIT）と同じ: `POST /gameplay_api/v1/scoreboards/{番号}/scores`、フォームに `score`、ヘッダーに `X-Unityroom-Timestamp`（UNIX 秒）と `X-Unityroom-Signature`（`"POST
+{パス}
+{UNIX 秒}
+{スコア}"` を base64 のキーで HMAC-SHA256 した小文字の 16 進）
+- ライブラリは入れずに自前で送る（M8 で決めた）。ライブラリは送信の結果を返さないため、結果発表の「送信しました / できませんでした」と再送（9.4）が作れない。1 回だけ送り、10 秒で打ち切る。再送は結果発表のボタン
+- HMAC キーは `Assets/_Project/Secrets/Resources/unityroom_hmac.txt` を `Resources.Load<TextAsset>` で読む（Git に入れない kousei 6・7 章）。キーがなければ失敗として返す。エディタでは送らずにログだけ出し、成功として返す
 
 ---
 
