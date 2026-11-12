@@ -362,9 +362,9 @@ MCP で Play して確かめるときの注意:
 |---|---|
 | フォント | ✓ M PLUS Rounded 1c（SIL OFL 1.1）を `Assets/_Project/Fonts/` に置いた（入手元とライセンスは同じ場所の README.md と OFL.txt）。仮の IMGUI の画面は `ImGuiFont` でこのフォントを使う。WebGL には OS のフォントがないので、これがないと日本語が出ない |
 | 画面 | 仮の IMGUI のまま（2026-10-30 決定）。uGUI ＋ TextMeshPro への置き換えは素材（T-11）が決まってから |
-| WebGL | ✓ `Shop/Build WebGL (Release)` / `(Development)`（`WebGLBuilder`）。Gzip、Decompression Fallback あり、960×600。出力は `Builds/WebGL`（Git に入れない）。リリースは約 20MB（wasm 12.4MB、data 7.5MB）。開発ビルドはデバッグ用のボタン（「D:」）が出る |
+| WebGL | ✓ `Shop/Build WebGL (Release)` / `(Development)`（`WebGLBuilder`）。Gzip、Decompression Fallback あり、960×600。出力は `Builds/WebGL`（Git に入れない）。リリースは約 18MB（wasm 11.9MB、data 6.2MB）。開発ビルドはデバッグ用のボタン（「D:」）が出る |
 | ブラウザでの確認 | ✓ ローカルの WebGL ビルドで、タイトル・配置モード・HUD・月末収支の日本語が出ることを確かめた（2026-10-30）。フォントは行が高いので、HUD とダイアログを高くし、品の一覧（仕入れ）をスクロールにした。⏸ はフォントにないので「\|\|」にした |
-| 大きさ | data の半分近くは AI Assistant が使う推論用シェーダー（`com.unity.ai.inference` の Resources、約 9MB）。ゲームでは使わない。公開前に外せるか確かめる |
+| 大きさ | `com.unity.ai.inference` を外した（AI Assistant には必須でなく、Resources の推論用シェーダーがビルドに入っていた）。残りの大物はフォント 3.2MB、スプラッシュのロゴ 2.7MB、URP のフィルムグレインのテクスチャ約 2.5MB |
 | unityroom | 未。限定公開でのテスト、スコア送信（`UnityroomScoreSubmitter`、HMAC キー）は、unityroom のゲームページを作ってから |
 
 ---

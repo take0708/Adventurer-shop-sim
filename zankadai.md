@@ -49,7 +49,7 @@
 - [x] 日本語フォント（M PLUS Rounded 1c）と WebGL ビルド（`Shop/Build WebGL`）。ローカルで日本語が出ることを確かめた（2026-10-30）
 - [ ] **unityroom 側の準備（ご自身で）**: ゲームのページを作る、スコアボードを 1 つ作る（総売上なので「大きい順・ハイスコア」）、API の HMAC キーを控える。`Builds/WebGL` の中身（`Build/` の 4 ファイル）を上げて限定公開で遊ぶ
 - [ ] スコア送信: unityroom-client-library を入れ、`UnityroomScoreSubmitter` を作る。HMAC キーは Git に入れない（`Assets/_Project/Secrets/`）
-- [ ] 推論用シェーダー（`com.unity.ai.inference`、約 9MB）をビルドから外せるか確かめる
+- [x] 推論用シェーダーをビルドから外す（`com.unity.ai.inference` を外した。約 20MB → 約 18MB）
 
 ### そのあと
 
