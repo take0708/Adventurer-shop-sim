@@ -15,7 +15,7 @@ namespace Shop.Game
     {
         enum Tool { None, Place, Move }
 
-        const float PanelWidth = 220f;
+        public const float PanelWidth = 220f;
 
         [SerializeField] GameRunner _runner;
         [SerializeField] Camera _camera;
@@ -34,6 +34,7 @@ namespace Shop.Game
         SpriteRenderer _highlight;
         CommandResult _hoverResult;
         bool _hoverInside;
+        Vector2 _scroll;
 
         GameSession Session => _runner.Session;
 
@@ -44,8 +45,8 @@ namespace Shop.Game
             // 開始直後は配置モードで始める（kihonsekkei.md 4.5）
             if (e is SessionStartedEvent)
             {
+                // 最初にやることは TipsPanel が出す
                 Open();
-                _message = "まずは棚を 3 台置きましょう（無料）。「仕入れ」で品を買い、棚を選んで並べます";
             }
             else if (e is LayoutChangedEvent && _selectedId != 0 && Session.Layout.FindById(_selectedId) == null)
             {
@@ -201,6 +202,8 @@ namespace Shop.Game
             var area = new Rect(8, 8, PanelWidth, Screen.height - 16);
             ImGuiBlocker.Register(area);
             GUILayout.BeginArea(area, GUI.skin.box);
+            // 画面が低いと中身が入りきらないので、中身はスクロールにして「完了」はいつも下に出す
+            _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label("<b>配置モード</b>（時間は止まっています）", new GUIStyle(GUI.skin.label) { richText = true });
             var state = Session.State;
             var layout = Session.Layout;
@@ -262,11 +265,11 @@ namespace Shop.Game
                 GUILayout.Label("置いた物をクリックすると、移動・撤去できます");
             }
 
-            GUILayout.Space(6);
+            GUILayout.EndScrollView();
+
+            // 置けない理由と操作の結果は、スクロールしなくても見えるように「完了」のすぐ上に出す
             if (_hoverInside && !_hoverResult.Ok) GUILayout.Label($"<color=#ff8080>{FailReasonText.Get(_hoverResult.Reason)}</color>", new GUIStyle(GUI.skin.label) { richText = true });
             if (!string.IsNullOrEmpty(_message)) GUILayout.Label(_message);
-
-            GUILayout.FlexibleSpace();
             if (GUILayout.Button("完了", GUILayout.Height(36))) Close();
             GUILayout.EndArea();
         }

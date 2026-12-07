@@ -20,6 +20,8 @@ namespace Shop.Game
 
         int _shelfId;
 
+        public bool IsOpen => _shelfId != 0 && !_placement.IsOpen;
+
         GameSession Session => _runner.Session;
 
         public void Handle(GameEvent e)

@@ -59,6 +59,7 @@ namespace Shop.Editor
             var result = ui.AddComponent<ResultDialog>();
             var submitter = ui.AddComponent<UnityroomScoreSubmitter>();
             var font = ui.AddComponent<ImGuiFont>();
+            var tips = ui.AddComponent<TipsPanel>();
 
             Set(runner, "_database", db);
             Set(runner, "_router", router);
@@ -98,6 +99,14 @@ namespace Shop.Editor
             Set(result, "_runner", runner);
             Set(result, "_submitter", submitter);
             Set(font, "_font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            Set(tips, "_runner", runner);
+            Set(tips, "_camera", cam);
+            Set(tips, "_placement", placement);
+            Set(tips, "_wholesaler", wholesaler);
+            Set(tips, "_shelfPanel", shelfPanel);
+            Set(tips, "_expand", expand);
+            Set(tips, "_merchant", merchantPanel);
+            Set(tips, "_modal", modal);
             // 描き直しの順: 床 → 配置物 → 棚の中身 → カウンター → 客 → 行商人 → 文字 → 配置モード → パネル → 月末などのダイアログ
             SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal });
 
