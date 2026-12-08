@@ -42,7 +42,7 @@ namespace Shop.Game
 
         void OnGUI()
         {
-            if (!IsOpen || Session == null) return;
+            if (!IsOpen || Session == null || HelpPanel.AnyOpen) return;
             var rect = new Rect(Screen.width - Width - 8, Hud.Height + 16, Width, Screen.height - Hud.Height - 82);
             ImGuiBlocker.Register(rect);
             GUILayout.BeginArea(rect, GUI.skin.box);

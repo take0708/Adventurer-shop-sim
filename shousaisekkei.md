@@ -1159,7 +1159,7 @@ public sealed class GameRunner : MonoBehaviour
     void Route() => _router.Dispatch(Session.DrainEvents());   // 一時停止中もコマンドのイベントを配る
 }
 
-[Flags] public enum PauseReason { None = 0, User = 1, Placement = 2, Expand = 4, Merchant = 8, Modal = 16 }
+[Flags] public enum PauseReason { None = 0, User = 1, Placement = 2, Expand = 4, Merchant = 8, Modal = 16, Help = 32 }
 ```
 
 - 一時停止は**理由ごとのフラグ**で持つ（配置モード中に月末収支が出る… ことはないが、ユーザーの ⏸ と行商人パネルが重なるなどに備える）

@@ -81,7 +81,8 @@ namespace Shop.Game
 
         void Update()
         {
-            if (!_open || Session == null) return;
+            // ヘルプを見ている間は、Esc でヘルプだけを閉じる
+            if (!_open || Session == null || HelpPanel.AnyOpen) return;
             var mouse = Mouse.current;
             if (mouse == null) return;
 
@@ -193,7 +194,7 @@ namespace Shop.Game
 
         void OnGUI()
         {
-            if (Session == null) return;
+            if (Session == null || HelpPanel.AnyOpen) return;
             GUI.skin.label.wordWrap = true;
 
             // 閉じているときの「配置」ボタンは BottomMenu が出す

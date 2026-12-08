@@ -60,6 +60,7 @@ namespace Shop.Editor
             var submitter = ui.AddComponent<UnityroomScoreSubmitter>();
             var font = ui.AddComponent<ImGuiFont>();
             var tips = ui.AddComponent<TipsPanel>();
+            var help = ui.AddComponent<HelpPanel>();
 
             Set(runner, "_database", db);
             Set(runner, "_router", router);
@@ -82,6 +83,7 @@ namespace Shop.Editor
             Set(placement, "_camera", cam);
             Set(placement, "_wholesaler", wholesaler);
             Set(hud, "_runner", runner);
+            Set(hud, "_help", help);
             Set(menu, "_runner", runner);
             Set(menu, "_placement", placement);
             Set(menu, "_wholesaler", wholesaler);
@@ -107,8 +109,12 @@ namespace Shop.Editor
             Set(tips, "_expand", expand);
             Set(tips, "_merchant", merchantPanel);
             Set(tips, "_modal", modal);
+            Set(help, "_runner", runner);
+            Set(help, "_expand", expand);
+            Set(help, "_merchant", merchantPanel);
+            Set(help, "_modal", modal);
             // 描き直しの順: 床 → 配置物 → 棚の中身 → カウンター → 客 → 行商人 → 文字 → 配置モード → パネル → 月末などのダイアログ
-            SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal });
+            SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal, help });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath, 1);

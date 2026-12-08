@@ -7,7 +7,7 @@ namespace Shop.Game
 {
     /// <summary>一時停止の理由。理由ごとのフラグで持つ（shousaisekkei.md 11.2）。</summary>
     [Flags]
-    public enum PauseReason { None = 0, User = 1, Placement = 2, Expand = 4, Merchant = 8, Modal = 16 }
+    public enum PauseReason { None = 0, User = 1, Placement = 2, Expand = 4, Merchant = 8, Modal = 16, Help = 32 }
 
     /// <summary>実時間を Tick に直して GameSession を進め、イベントを配る（shousaisekkei.md 11.2）。</summary>
     public sealed class GameRunner : MonoBehaviour

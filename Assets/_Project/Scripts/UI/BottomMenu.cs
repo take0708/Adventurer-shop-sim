@@ -19,7 +19,7 @@ namespace Shop.Game
         void OnGUI()
         {
             var session = _runner.Session;
-            if (session == null || _placement.IsOpen || _expand.IsOpen || _merchant.IsOpen || (_modal != null && _modal.IsShowing)) return;
+            if (session == null || HelpPanel.AnyOpen || _placement.IsOpen || _expand.IsOpen || _merchant.IsOpen || (_modal != null && _modal.IsShowing)) return;
             var m = session.Merchant;
             bool merchant = m.State == MerchantState.Present;
             // デバッグ用のボタン（「D:」）はエディタと開発ビルドだけに出す

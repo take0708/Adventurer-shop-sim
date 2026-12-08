@@ -46,7 +46,7 @@ namespace Shop.Game
 
         void OnGUI()
         {
-            if (Session == null || _placement.IsOpen || _shelfId == 0) return;
+            if (Session == null || HelpPanel.AnyOpen || _placement.IsOpen || _shelfId == 0) return;
             var shelf = Session.ShelfById(_shelfId);
             if (shelf == null) return;
 

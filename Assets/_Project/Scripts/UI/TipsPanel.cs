@@ -30,7 +30,7 @@ namespace Shop.Game
         void OnGUI()
         {
             var s = _runner.Session;
-            if (s == null || s.IsEnded || s.Clock.Month > _months) return;
+            if (s == null || s.IsEnded || s.Clock.Month > _months || HelpPanel.AnyOpen) return;
             if (_shelfPanel.IsOpen || _expand.IsOpen || _merchant.IsOpen || _modal.IsShowing) return;
             if (_title == null)
             {

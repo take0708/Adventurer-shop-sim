@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Shop.Game
 {
     /// <summary>
-    /// 画面上の情報（SC-02 上、shousaisekkei.md 11.4）。所持金、日付、月の進み、⏸ ▶ ▶▶。
+    /// 画面上の情報（SC-02 上、shousaisekkei.md 11.4）。所持金、日付、月の進み、⏸ ▶ ▶▶、ヘルプ。
     /// 仮の UI: IMGUI で描く。日本語フォントを決めたら uGUI ＋ TextMeshPro に置き換える（kousei.md 11 章）。
     /// </summary>
     public sealed class Hud : MonoBehaviour
@@ -14,11 +14,13 @@ namespace Shop.Game
         public const float Height = 104f;
 
         [SerializeField] GameRunner _runner;
+        [SerializeField] HelpPanel _help;
 
         void OnGUI()
         {
             var session = _runner.Session;
-            if (session == null) return;
+            // ヘルプを見ている間は隠す（ヘルプが手前に出るように）
+            if (session == null || HelpPanel.AnyOpen) return;
             var clock = session.Clock;
 
             var area = new Rect(Screen.width - Width - 8, 8, Width, Height);
@@ -28,6 +30,10 @@ namespace Shop.Game
             GUILayout.Label($"{clock.Year} 年目 {clock.MonthOfYear} 月 {clock.Day} 日", GUILayout.Width(140));
             GUILayout.Label($"所持金 {session.State.Money}G", GUILayout.Width(120));
             GUILayout.Label($"売上 {session.State.TotalSales}G");
+            GUILayout.FlexibleSpace();
+            GUI.enabled = _help.CanOpen;
+            if (GUILayout.Button("ヘルプ", GUILayout.Width(56))) _help.Open();
+            GUI.enabled = true;
             GUILayout.EndHorizontal();
 
             // 星と評判（評判はその場で増える。星は月末に上がる）
