@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Shop.Core;
+using Shop.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -54,7 +55,7 @@ namespace Shop.Game
             ImGuiBlocker.Register(rect);
             GUILayout.BeginArea(rect, GUI.skin.box);
             GUILayout.Label($"{shelf.Def.Name}（#{shelf.FixtureId}）");
-            string message = DrawItems(Session, shelf);
+            string message = DrawItems(_runner.Database, Session, shelf);
             if (!string.IsNullOrEmpty(message)) GUILayout.Label(message);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("閉じる")) _shelfId = 0;
@@ -62,7 +63,7 @@ namespace Shop.Game
         }
 
         /// <summary>並べる商品の選択肢を描く。操作の結果のメッセージを返す（なければ null）。</summary>
-        public static string DrawItems(GameSession session, Shelf shelf)
+        public static string DrawItems(GameDatabase db, GameSession session, Shelf shelf)
         {
             string message = null;
             GUILayout.Label($"並べる商品（今: {(shelf.Item != null ? shelf.Item.Name + " " + shelf.Displayed + "/" + shelf.Def.DisplayMax : "なし")}）");
@@ -76,7 +77,8 @@ namespace Shop.Game
             foreach (var item in items)
             {
                 bool current = shelf.Item == item;
-                if (GUILayout.Toggle(current, $"{item.Name} {item.SellPrice}G（倉庫 {session.Warehouse.Count(item)}）", GUI.skin.button) && !current)
+                var label = new GUIContent($"{item.Name} {item.SellPrice}G（倉庫 {session.Warehouse.Count(item)}）", ItemIcon.TextureOf(db, item));
+                if (GUILayout.Toggle(current, label, GUI.skin.button, GUILayout.Height(30)) && !current)
                 {
                     var r = session.AssignShelf(shelf.FixtureId, item);
                     message = r.Ok ? $"{item.Name}を並べました" : FailReasonText.Get(r.Reason);

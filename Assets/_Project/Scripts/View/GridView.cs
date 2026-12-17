@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Shop.Game
 {
-    /// <summary>床のマス、壁、入口、街からの道（shousaisekkei.md 11.3）。素材が決まるまでは色つきの四角。</summary>
+    /// <summary>床のマス、壁、入口、街からの道（shousaisekkei.md 11.3）。絵がなければ色つきの四角。</summary>
     public sealed class GridView : MonoBehaviour, IGameEventHandler
     {
         [SerializeField] GameRunner _runner;
@@ -35,29 +35,36 @@ namespace Shop.Game
                 for (int x = 0; x < layout.Width; x++)
                 {
                     var t = new Tile(x, y);
-                    var color = t == layout.Entrance ? _entrance : ((x + y) % 2 == 0 ? _floorA : _floorB);
-                    var sr = PlaceholderSprite.Create(transform, $"Floor {t}", color, 0);
-                    sr.transform.position = TilePosition.ToWorld(t);
-                    sr.transform.localScale = Vector3.one * TilePosition.TileSize;
+                    bool even = (x + y) % 2 == 0;
+                    if (t == layout.Entrance) AddArea($"Floor {t}", "entrance", _entrance, new Vector2(x, y), Vector2.one);
+                    else AddArea($"Floor {t}", even ? "floor_a" : "floor_b", even ? _floorA : _floorB, new Vector2(x, y), Vector2.one);
                 }
 
             // 壁（左・右・上）。入口のある下は開けて、入口の下に道を描く
-            float s = TilePosition.TileSize;
-            AddBar("Wall Left", new Vector3(-0.15f, layout.Height * 0.5f), new Vector3(0.3f, layout.Height + 0.3f));
-            AddBar("Wall Right", new Vector3(layout.Width + 0.15f, layout.Height * 0.5f), new Vector3(0.3f, layout.Height + 0.3f));
-            AddBar("Wall Top", new Vector3(layout.Width * 0.5f, layout.Height + 0.15f), new Vector3(layout.Width + 0.6f, 0.3f));
-            var road = PlaceholderSprite.Create(transform, "Road", _road, 0);
-            road.transform.position = TilePosition.Origin + new Vector3(layout.Entrance.X + 0.5f, -1.5f) * s;
-            road.transform.localScale = new Vector3(1f, 3f) * s;
+            const float side = 0.3125f, top = 0.5f;   // 絵の幅（10 ドット、16 ドット）
+            AddArea("Wall Left", "wall_side", _wall, new Vector2(-side, 0f), new Vector2(side, layout.Height));
+            AddArea("Wall Right", "wall_side", _wall, new Vector2(layout.Width, 0f), new Vector2(side, layout.Height));
+            AddArea("Wall Top", "wall_top", _wall, new Vector2(-side, layout.Height), new Vector2(layout.Width + side * 2f, top));
+            AddArea("Road", "road", _road, new Vector2(layout.Entrance.X, -3f), new Vector2(1f, 3f));
 
             FitCamera(layout);
         }
 
-        void AddBar(string name, Vector3 center, Vector3 size)
+        /// <summary>左下 min、大きさ size（マス単位）の場所に絵を敷き詰める。絵がなければ色で塗る。</summary>
+        void AddArea(string name, string spriteName, Color color, Vector2 min, Vector2 size)
         {
-            var sr = PlaceholderSprite.Create(transform, name, _wall, 0);
-            sr.transform.position = TilePosition.Origin + center * TilePosition.TileSize;
-            sr.transform.localScale = size * TilePosition.TileSize;
+            var sprite = _runner.Database.ViewSpriteOf(spriteName);
+            var sr = PlaceholderSprite.Create(transform, name, sprite != null ? Color.white : color, 0);
+            sr.transform.position = TilePosition.Origin + (Vector3)(min + size * 0.5f) * TilePosition.TileSize;
+            if (sprite == null)
+            {
+                sr.transform.localScale = new Vector3(size.x, size.y, 1f) * TilePosition.TileSize;
+                return;
+            }
+            sr.sprite = sprite;
+            sr.drawMode = SpriteDrawMode.Tiled;
+            sr.size = size;
+            sr.transform.localScale = Vector3.one * TilePosition.TileSize;
         }
 
         void FitCamera(ShopLayout layout)

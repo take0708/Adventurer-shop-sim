@@ -16,6 +16,11 @@ namespace Shop.Data
         [SerializeField] List<FixtureData> _fixtures = new List<FixtureData>();
         [SerializeField] ShopSizeTable _sizes;
         [SerializeField] BalanceConfig _balance;
+        [Tooltip("カウンターの奥に立つ店主の絵")]
+        [SerializeField] Sprite _shopkeeper;
+        [SerializeField] Sprite _merchant;
+        [Tooltip("床・壁・道と、客の気持ちの吹き出し。名前で引く")]
+        [SerializeField] List<Sprite> _viewSprites = new List<Sprite>();
 
         public IReadOnlyList<ItemData> Items => _items;
         public IReadOnlyList<RareItemData> RareItems => _rareItems;
@@ -24,11 +29,29 @@ namespace Shop.Data
         public IReadOnlyList<FixtureData> Fixtures => _fixtures;
         public ShopSizeTable Sizes => _sizes;
         public BalanceConfig Balance => _balance;
+        public Sprite Shopkeeper => _shopkeeper;
+        public Sprite Merchant => _merchant;
 
         /// <summary>ID から配置物のアセットを引く（View が見た目を取るため）。</summary>
         public FixtureData FixtureOf(string id)
         {
             foreach (var f in _fixtures) if (f != null && f.Id == id) return f;
+            return null;
+        }
+
+        /// <summary>職業の客の絵。複数あれば customerId で変える（同じ客はいつも同じ絵）。なければ null。</summary>
+        public Sprite CustomerSpriteOf(string jobId, int customerId)
+        {
+            foreach (var j in _jobs)
+                if (j != null && j.Id == jobId && j.Sprites.Count > 0)
+                    return j.Sprites[(int)((uint)customerId * 2654435761u >> 16) % j.Sprites.Count];
+            return null;
+        }
+
+        /// <summary>床や吹き出しなどの絵を名前（ファイル名）で引く。なければ null。</summary>
+        public Sprite ViewSpriteOf(string name)
+        {
+            foreach (var s in _viewSprites) if (s != null && s.name == name) return s;
             return null;
         }
 

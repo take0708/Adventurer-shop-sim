@@ -6,7 +6,7 @@ namespace Shop.Game
 {
     /// <summary>
     /// 行商人を入口の横に立たせ、頭上に「!」を出す（shousaisekkei.md 11.3）。クリックで行商人パネルを開く。
-    /// 素材が決まるまでの仮の表示（四角と IMGUI の文字）。
+    /// 名前は IMGUI の文字。絵がなければ、体は色の四角、「!」は文字。
     /// </summary>
     public sealed class MerchantView : MonoBehaviour, IGameEventHandler
     {
@@ -17,6 +17,7 @@ namespace Shop.Game
         [SerializeField] Color _color = new Color(0.55f, 0.3f, 0.7f);
 
         SpriteRenderer _body;
+        SpriteRenderer _markSprite;
         GUIStyle _mark;
 
         GameSession Session => _runner.Session;
@@ -31,6 +32,10 @@ namespace Shop.Game
             {
                 _body = PlaceholderSprite.Create(transform, "Merchant", _color, 5);
                 _body.enabled = false;
+                _markSprite = PlaceholderSprite.Create(_body.transform, "Mark", Color.white, 6);
+                _markSprite.sprite = _runner.Database.ViewSpriteOf("mark_merchant");
+                _markSprite.transform.localPosition = new Vector3(0f, 0.72f, 0f);
+                _markSprite.enabled = false;
             }
             switch (e)
             {
@@ -40,7 +45,10 @@ namespace Shop.Game
                     break;
                 case MerchantArrivedEvent _:
                     _body.transform.position = TilePosition.ToWorld(Spot);
-                    _body.transform.localScale = new Vector3(0.7f, 0.9f, 1f) * TilePosition.TileSize;
+                    var sprite = _runner.Database.Merchant;
+                    _body.sprite = sprite != null ? sprite : PlaceholderSprite.Square;
+                    _body.color = sprite != null ? Color.white : _color;
+                    _body.transform.localScale = (sprite != null ? Vector3.one : new Vector3(0.7f, 0.9f, 1f)) * TilePosition.TileSize;
                     _body.enabled = true;
                     break;
             }
@@ -49,6 +57,7 @@ namespace Shop.Game
         void Update()
         {
             if (_body != null && !Present) _body.enabled = false;
+            if (_markSprite != null) _markSprite.enabled = _body.enabled && _markSprite.sprite != null;
             if (!Present || _panel.IsOpen || _placement.IsOpen) return;
             var mouse = Mouse.current;
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
@@ -67,8 +76,9 @@ namespace Shop.Game
                 _mark.normal.textColor = new Color(1f, 0.85f, 0.2f);
             }
             var p = _camera.WorldToScreenPoint(_body.transform.position + Vector3.up * 0.8f * TilePosition.TileSize);
-            GUI.Label(new Rect(p.x - 40, Screen.height - p.y - 14, 80, 28), "!", _mark);
-            GUI.Label(new Rect(p.x - 40, Screen.height - p.y + 36, 80, 20), "行商人", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter });
+            if (_markSprite.sprite == null) GUI.Label(new Rect(p.x - 40, Screen.height - p.y - 14, 80, 28), "!", _mark);
+            var foot = _camera.WorldToScreenPoint(_body.transform.position + Vector3.down * 0.5f * TilePosition.TileSize);
+            GUI.Label(new Rect(p.x - 40, Screen.height - foot.y, 80, 24), "行商人", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter });
         }
     }
 }

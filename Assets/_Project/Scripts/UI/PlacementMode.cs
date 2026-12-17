@@ -257,7 +257,7 @@ namespace Shop.Game
                 var shelf = Session.ShelfById(sel.Id);
                 if (shelf != null)
                 {
-                    var m = ShelfAssignPanel.DrawItems(Session, shelf);
+                    var m = ShelfAssignPanel.DrawItems(_runner.Database, Session, shelf);
                     if (m != null) _message = m;
                 }
             }

@@ -65,8 +65,13 @@ namespace Shop.Game
             GUILayout.BeginArea(rect, GUI.skin.window);
             GUILayout.Label("行商人が来ています");
             GUILayout.Space(4);
+            GUILayout.BeginHorizontal();
+            ItemIcon.Draw(_runner.Database, item, 56f);
+            GUILayout.BeginVertical();
             GUILayout.Label($"{item.Name}（限定品）");
             GUILayout.Label(item.RareJob != null ? $"{item.RareJob.Name}が欲しがる品" : "どの職業も欲しがる品");
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
             GUILayout.Label($"仕入れ値 {item.BuyPrice}G → 売値 {item.SellPrice}G　評判 +{item.RareRepBonus}（売れたとき）");
             GUILayout.Label($"所持金 {Session.State.Money}G　倉庫 {Session.Warehouse.Count(item)} 個　あと {m.Remaining} 個買える");
 

@@ -19,4 +19,4 @@ MonoBehaviour:
   _appearStar: 4
   _job: {fileID: 11400000, guid: 873a71f1ccf057a47a56f25295ec20b0, type: 2}
   _repBonus: 8
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: a23b91a910429414794bb14c799e6ed6, type: 3}

@@ -26,5 +26,5 @@ MonoBehaviour:
   _maxCount: 0
   _countsTowardShelfLimit: 0
   _usesFreeShelf: 0
-  _sprite: {fileID: 0}
+  _sprite: {fileID: 21300000, guid: e111b7302c60cf54d90c97b927be433b, type: 3}
   _placeholderColor: {r: 0.2, g: 0.5, b: 0.25, a: 1}

@@ -18,12 +18,13 @@ namespace Shop.Data
         [SerializeField] string _id;
         [SerializeField] string _displayName;
         [SerializeField] List<Want> _wants = new List<Want>();
-        [SerializeField] Sprite _sprite;
+        [Tooltip("客の見た目。複数あれば客ごとに変える")]
+        [SerializeField] List<Sprite> _sprites = new List<Sprite>();
 
         public string Id => _id;
         public string DisplayName => _displayName;
         public IReadOnlyList<Want> Wants => _wants;
-        public Sprite Sprite => _sprite;
+        public IReadOnlyList<Sprite> Sprites => _sprites;
 
 #if UNITY_EDITOR
         public void EditorSet(string id, string displayName, List<Want> wants)

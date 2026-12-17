@@ -18,4 +18,4 @@ MonoBehaviour:
   _buyPrice: 9
   _sellPrice: 15
   _unlockStar: 2
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 9055f62a839c7e74c910d2abd3dda3ab, type: 3}

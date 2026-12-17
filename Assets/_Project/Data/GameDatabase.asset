@@ -43,3 +43,22 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c20d156946c33e944800cc4cbabace18, type: 2}
   _sizes: {fileID: 11400000, guid: af0d8f90ad4856844bc4eed24adbb150, type: 2}
   _balance: {fileID: 11400000, guid: 60d0ba05c17901c448105fea72892c1f, type: 2}
+  _shopkeeper: {fileID: 21300000, guid: 55d1bdad66806c540a3c5bbcad687401, type: 3}
+  _merchant: {fileID: 21300000, guid: 38e322f0c0f5a784fb00723af4970e26, type: 3}
+  _viewSprites:
+  - {fileID: 21300000, guid: 58d0377a48d47ab479ea7f4ac39974eb, type: 3}
+  - {fileID: 21300000, guid: a16bd1b64e314c246966b85be05cd0de, type: 3}
+  - {fileID: 21300000, guid: 634b126608e3c614a876be82c16b331f, type: 3}
+  - {fileID: 21300000, guid: a72bd5df56b634d4f878b953b9cc59bf, type: 3}
+  - {fileID: 21300000, guid: dfe98080cb3b1774bbfe2ea1a09497d6, type: 3}
+  - {fileID: 21300000, guid: 14e31d862cea74747abd69164e6ac464, type: 3}
+  - {fileID: 21300000, guid: 3fb3e826922f15c4e957a6ee3a37de75, type: 3}
+  - {fileID: 21300000, guid: 705b8161201b2ed40ace4a0029de600a, type: 3}
+  - {fileID: 21300000, guid: 299f46fa243901f4ebdc4b8964a0b1ba, type: 3}
+  - {fileID: 21300000, guid: a6a133ae7a1f1d745998f22192972ccc, type: 3}
+  - {fileID: 21300000, guid: ff6e0ce3b4cf7cf45825fe4bde6d8cda, type: 3}
+  - {fileID: 21300000, guid: 74571de285c5f3c4396a83ebc8c7a342, type: 3}
+  - {fileID: 21300000, guid: 0176a06b558fb7a498d77ad7c2dec5e4, type: 3}
+  - {fileID: 21300000, guid: a176b26cbaab222439a27cead2784179, type: 3}
+  - {fileID: 21300000, guid: f6505a068118eb74f8135512d71772bc, type: 3}
+  - {fileID: 21300000, guid: ac1e16060bbc6924fb109e3a82d184d9, type: 3}

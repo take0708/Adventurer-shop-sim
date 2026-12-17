@@ -11,7 +11,7 @@ namespace Shop.Game
     /// </summary>
     public sealed class WholesalerPanel : MonoBehaviour, IGameEventHandler
     {
-        const float Width = 330f;
+        const float Width = 366f;
 
         [SerializeField] GameRunner _runner;
 
@@ -61,6 +61,7 @@ namespace Shop.Game
 
                 GUI.enabled = unlocked;
                 GUILayout.BeginHorizontal();
+                ItemIcon.Draw(_runner.Database, item, 28f);
                 GUILayout.Label(unlocked ? $"{item.Name} {item.BuyPrice}→{item.SellPrice}G" : $"{item.Name}（★{item.UnlockStar} で解禁）", GUILayout.Width(150));
                 if (unlocked)
                 {

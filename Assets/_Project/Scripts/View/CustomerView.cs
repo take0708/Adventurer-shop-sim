@@ -6,7 +6,7 @@ namespace Shop.Game
 {
     /// <summary>
     /// 客の表示（shousaisekkei.md 11.3）。CustomerMoved の Ticks を秒にしてマスの間を補間する。
-    /// 素材が決まるまでは職業の色の四角と、頭の上の小さな四角（気持ち）。
+    /// 職業の絵（なければ職業の色の四角）と、頭の上の吹き出し（気持ち）。
     /// </summary>
     public sealed class CustomerView : MonoBehaviour, IGameEventHandler
     {
@@ -35,7 +35,7 @@ namespace Shop.Game
                 case CustomerSpawnedEvent s:
                 {
                     var v = Get(s.CustomerId);
-                    v.Body.color = JobColor(s.Job);
+                    SetLook(v, s.Job, s.CustomerId);
                     // 入口の下の道から歩いてくる
                     var entrance = TilePosition.ToWorld(s.Tile);
                     MoveTo(v, entrance + Vector3.down * 2f * TilePosition.TileSize, entrance,
@@ -46,10 +46,10 @@ namespace Shop.Game
                     MoveTo(v, TilePosition.ToWorld(m.From), TilePosition.ToWorld(m.To), m.Ticks);
                     break;
                 case CustomerEmoteEvent em when _views.TryGetValue(em.CustomerId, out var v):
-                    ShowEmote(v, EmoteColor(em.Kind));
+                    ShowEmote(v, $"emote_{em.Kind}", EmoteColor(em.Kind));
                     break;
                 case CustomerLeftEvent l when _views.TryGetValue(l.CustomerId, out var v):
-                    ShowEmote(v, ResultColor(l.Result));
+                    ShowEmote(v, $"result_{l.Result}", ResultColor(l.Result));
                     break;
                 case CustomerExitedEvent x:
                     Release(x.CustomerId);
@@ -95,11 +95,28 @@ namespace Shop.Game
             v.Body.transform.position = ticks <= 0 ? to : from;
         }
 
-        void ShowEmote(View v, Color color)
+        /// <summary>気持ちを頭のすぐ上に出す。絵がなければ色の小さな四角。大きさは体によらずそろえる。</summary>
+        void ShowEmote(View v, string spriteName, Color color)
         {
-            v.Emote.color = color;
+            var sprite = _runner.Database.ViewSpriteOf(spriteName.ToLowerInvariant());
+            v.Emote.sprite = sprite != null ? sprite : PlaceholderSprite.Square;
+            v.Emote.color = sprite != null ? Color.white : color;
+            float body = v.Body.transform.localScale.x / TilePosition.TileSize;
+            float headTop = v.Body.sprite == PlaceholderSprite.Square ? 0.25f : 0.5f;
+            float size = sprite != null ? 1f : 0.22f;
+            v.Emote.transform.localPosition = new Vector3(0f, (headTop + (sprite != null ? 0.22f : 0.12f)) / body, 0f);
+            v.Emote.transform.localScale = Vector3.one * size / body;
             v.Emote.enabled = true;
             v.EmoteLeft = _emoteSeconds;
+        }
+
+        void SetLook(View v, JobDef job, int customerId)
+        {
+            var sprite = _runner.Database.CustomerSpriteOf(job.Id, customerId);
+            float scale = sprite != null ? 1f : 0.5f;
+            v.Body.sprite = sprite != null ? sprite : PlaceholderSprite.Square;
+            v.Body.color = sprite != null ? Color.white : JobColor(job);
+            v.Body.transform.localScale = Vector3.one * scale * TilePosition.TileSize;
         }
 
         View Get(int id)
@@ -116,10 +133,7 @@ namespace Shop.Game
         View Create()
         {
             var body = PlaceholderSprite.Create(transform, "Customer", Color.white, 5);
-            body.transform.localScale = Vector3.one * 0.5f * TilePosition.TileSize;
             var emote = PlaceholderSprite.Create(body.transform, "Emote", Color.white, 6);
-            emote.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-            emote.transform.localScale = Vector3.one * 0.5f;
             return new View { Body = body, Emote = emote };
         }
 
