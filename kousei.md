@@ -42,7 +42,7 @@ Adventurer-shop-sim/              ← Unity プロジェクト兼 Git リポジ�
 └─ Assets/
     ├─ Settings/              ← テンプレートの URP 設定（そのまま使う）
     ├─ _Project/              ← 自作のものはすべてここ（アセットストア品と混ざらない）
-        ├─ Scenes/            ← Title.unity（M7）/ Game.unity（M2）。メニュー Shop/Build Title Scene・Build Game Scene で作る
+        ├─ Scenes/            ← Title.unity（M7）/ Opening.unity / Game.unity（M2）/ Ending.unity。メニュー Shop/Build ○○ Scene で作る
         ├─ Scripts/
         │   ├─ Shop.Game.asmdef ← View/ と UI/ をまとめるアセンブリ
         │   ├─ Core/          ← ゲームのルール（Unity に依存しない C#）。Shop.Core.asmdef
@@ -66,7 +66,9 @@ Adventurer-shop-sim/              ← Unity プロジェクト兼 Git リポジ�
 | シーン | 内容 |
 |---|---|
 | Title | タイトル、スタートボタン |
-| Game | 店内、HUD、メニュー。月末収支・年末審査・結果発表はパネルとして重ねて表示 |
+| Opening | 店を始めるまでの文章 |
+| Game | 店内、HUD、メニュー。月末収支・年末審査はパネルとして重ねて表示 |
+| Ending | 最後の星に合わせた文章、結果発表、スコア送信 |
 
 ---
 
@@ -365,10 +367,11 @@ MCP で Play して確かめるときの注意:
 | WebGL | ✓ `Shop/Build WebGL (Release)` / `(Development)`（`WebGLBuilder`）。Gzip、Decompression Fallback あり、960×600。出力は `Builds/WebGL`（Git に入れない）。リリースは約 18MB（wasm 11.9MB、data 6.2MB）。開発ビルドはデバッグ用のボタン（「D:」）が出る |
 | ブラウザでの確認 | ✓ ローカルの WebGL ビルドで、タイトル・配置モード・HUD・月末収支の日本語が出ることを確かめた（2026-10-30）。フォントは行が高いので、HUD とダイアログを高くし、品の一覧（仕入れ）をスクロールにした。⏸ はフォントにないので「\|\|」にした |
 | 大きさ | `com.unity.ai.inference` を外した（AI Assistant には必須でなく、Resources の推論用シェーダーがビルドに入っていた）。残りの大物はフォント 3.2MB、スプラッシュのロゴ 2.7MB、URP のフィルムグレインのテクスチャ約 2.5MB |
-| スコア送信 | ✓ `UnityroomScoreSubmitter`（`LogScoreSubmitter` と置き換えた）。送り方は公式ライブラリ（unityroom-client-library v0.9.6、MIT）と同じで、自前で送る（ライブラリは結果を返さず、結果発表の「送信しました / できませんでした」が出せないため）。HMAC キーは `Assets/_Project/Secrets/Resources/unityroom_hmac.txt`（Git に入れない。base64 のキーを 1 行で書く）。ボード番号は Game シーンの UI のインスペクター（初期値 1）。エディタでは送らずにログだけ。署名のテスト 2 件 |
+| スコア送信 | ✓ `UnityroomScoreSubmitter`（`LogScoreSubmitter` と置き換えた）。送り方は公式ライブラリ（unityroom-client-library v0.9.6、MIT）と同じで、自前で送る（ライブラリは結果を返さず、結果発表の「送信しました / できませんでした」が出せないため）。HMAC キーは `Assets/_Project/Secrets/Resources/unityroom_hmac.txt`（Git に入れない。base64 のキーを 1 行で書く）。ボード番号は Ending シーンの Ending のインスペクター（初期値 1）。エディタでは送らずにログだけ。署名のテスト 2 件 |
 | ヒント | ✓ 最初の 2 か月だけ「次は○○をしよう」を出す（`TipsPanel`、中身は `TipAdvisor`、テスト 5 件）。いまの状態から次にやることを 1 つ選び、なければ一般的なヒントを 8 秒ごとに切り替える。画面の左上の空きに出し、入りきらない（960×600 の配置モード）ときは店の下に出す。パネルやダイアログが開いている間は出さない。文言は仮（T-13 と一緒に見直す） |
 | 配置モード | 960×600 で中身が入りきらず「完了」が押し出されていた。中身をスクロールにし、「完了」と置けない理由・操作の結果はいつも下に出す。開始時のメッセージは消した（ヒントが出すため） |
 | ヘルプ | ✓ 右上の HUD の「ヘルプ」で、遊び方と操作をいつでも見られる（`HelpPanel`）。5 つのタブ（遊び方 / 棚と仕入れ / 配置と拡張 / お客さん / 行商人・操作）。開いている間は時間を止め（`PauseReason.Help`）、ほかのパネルは隠す。閉じる / Esc で閉じる。拡張・行商人・月末などのダイアログが出ている間は押せない。文言は仮（T-13 と一緒に見直す） |
+| 開始とエンディング | ✓ Title → Opening → Game → Ending（もう一度は Game へ、ほかは Title へ）。`OpeningScreen`・`EndingScreen`（`ResultDialog` を移した）・`SceneFlow`（暗転と結果の受け渡し）。文章は `StoryText`（仮。T-10 が決まったら書き直す）。エンディングは ★1 / ★2 / ★3〜4 / ★5 の 4 種類。テスト 2 件 |
 | unityroom | 未。ゲームページ・スコアボード・HMAC キーの用意（ご自身で）と、限定公開でのテスト |
 
 ---
@@ -393,3 +396,4 @@ MCP で Play して確かめるときの注意:
 | 0.14 | 2026-11-12 | 推論パッケージを外した。スコア送信（`UnityroomScoreSubmitter`）。テストの参照に `Shop.Game` を足した（3.2） |
 | 0.15 | 2026-12-07 | 最初の 2 か月のヒント。配置モードの「完了」が 960×600 で見えなかったのを直した |
 | 0.16 | 2026-12-08 | ヘルプ（`HelpPanel`、時間を止める） |
+| 0.17 | 2026-12-17 | Opening・Ending シーンと、シーンのつなぎ（`SceneFlow`）。結果発表を Ending へ移した |

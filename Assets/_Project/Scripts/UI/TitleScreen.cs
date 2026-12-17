@@ -1,16 +1,14 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Shop.Game
 {
     /// <summary>
-    /// タイトル（SC-01、kihonsekkei.md 3 章）。スタート、音量 ON/OFF、クレジット。
+    /// タイトル（SC-01、kihonsekkei.md 3 章）。スタート（オープニングへ）、音量 ON/OFF、クレジット。
     /// ゲームの名前は仮（T-10 で決める）。
     /// 仮の UI: IMGUI で描く。日本語フォントを決めたら uGUI ＋ TextMeshPro に置き換える（kousei.md 11 章）。
     /// </summary>
     public sealed class TitleScreen : MonoBehaviour
     {
-        public const string GameScene = "Game";
         const string SoundKey = "Shop.SoundOn";
 
         [SerializeField] string _title = "（仮）冒険者の店";
@@ -67,7 +65,7 @@ namespace Shop.Game
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
 
-            if (start) SceneManager.LoadScene(GameScene);
+            if (start) SceneFlow.Go(SceneFlow.Opening);
         }
     }
 }

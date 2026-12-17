@@ -7,14 +7,13 @@ namespace Shop.Game
 {
     /// <summary>
     /// 月末からのダイアログの順番待ち（shousaisekkei.md 11.5）。列が空でなければ時間を止める（Modal）。
-    /// 月末収支 → 星アップ → 年末審査 → 結果発表。結果発表のほかは OK / Enter / Space で閉じて次へ。
-    /// 結果発表は閉じない（もう一度 / タイトルへ を選ぶ）。
+    /// 月末収支 → 星アップ → 年末審査。OK / Enter / Space で閉じて次へ。
+    /// ゲームの終わり（GameEnded）の番が来たら、Ending シーンへ移る。
     /// 仮の UI: IMGUI で描く。日本語フォントを決めたら uGUI ＋ TextMeshPro に置き換える（kousei.md 11 章）。
     /// </summary>
     public sealed class ModalQueue : MonoBehaviour, IGameEventHandler
     {
         [SerializeField] GameRunner _runner;
-        [SerializeField] ResultDialog _result;
 
         readonly Queue<GameEvent> _queue = new Queue<GameEvent>();
 
@@ -44,7 +43,13 @@ namespace Shop.Game
 
         void Update()
         {
-            if (!IsShowing || _queue.Peek() is GameEndedEvent) return;
+            if (!IsShowing) return;
+            if (_queue.Peek() is GameEndedEvent g)
+            {
+                // 列には残す。移るまで時間を止め、ほかのパネルを出さないため
+                SceneFlow.GoToEnding(g.Result, _runner.Session.Config);
+                return;
+            }
             var k = Keyboard.current;
             if (k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) Next();
         }
@@ -70,9 +75,6 @@ namespace Shop.Game
                     break;
                 case YearEndedEvent y:
                     ok = YearReviewDialog.Draw(y.Record, _runner.Session);
-                    break;
-                case GameEndedEvent g:
-                    _result.Draw(g.Result, _runner.Session);
                     break;
             }
             if (ok) Next();

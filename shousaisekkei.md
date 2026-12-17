@@ -143,7 +143,7 @@ Scripts/
     ├─ Hud.cs / BottomMenu.cs
     ├─ WholesalerPanel.cs / ShelfAssignPanel.cs / ExpandPanel.cs / MerchantPanel.cs
     ├─ PlacementMode.cs
-    ├─ ModalQueue.cs             月末収支 → 星アップ → 年末審査 → 結果発表 の順番待ち
+    ├─ ModalQueue.cs             月末収支 → 星アップ → 年末審査 の順番待ち。終わりは Ending シーンへ
     ├─ MonthlyReportDialog.cs / StarUpDialog.cs / YearReviewDialog.cs / ResultDialog.cs
     ├─ CommentTable.cs           吹き出しのセリフ（T-13）
     ├─ FailReasonText.cs         FailReason → 表示文
@@ -1021,7 +1021,7 @@ public interface IScoreSubmitter
 ```
 
 - Core はこのインターフェースを置くだけで呼ばない。結果発表の画面（UI）が `GameResult.TotalSales` を渡して呼ぶ
-- 結果発表を開いたときに 1 回。失敗したら「送信できませんでした」と再送ボタン（基本設計 7.5）
+- Ending シーンが始まったときに 1 回。失敗したら「送信できませんでした」と再送ボタン（基本設計 7.5）
 
 ---
 
@@ -1198,7 +1198,9 @@ public sealed class GameRunner : MonoBehaviour
 | `MonthlyReportDialog` | SC-08 | 止める | `MonthlyReport` を出す。OK / Enter / Space で閉じる |
 | `StarUpDialog` | SC-09 | 止める | 「★n になりました！」、解禁された品、来店数と予算。OK / Enter / Space で閉じる（2026-10-29 に止めない 2 秒の演出から変更） |
 | `YearReviewDialog` | SC-10 | 止める | `YearRecord`、講評 |
-| `ResultDialog` | SC-11 | 止める | `GameResult`、スコア送信、もう一度 / タイトルへ |
+| `EndingScreen` | SC-11 | —（Ending シーン） | 文章（`StoryText.Ending`）→ `GameResult`、スコア送信、もう一度 / タイトルへ。送信中はシーンを離れられない（通信が切れるため） |
+| `OpeningScreen` | SC-12 | —（Opening シーン） | 文章（`StoryText.Opening`）を 1 ページずつ。次へ / Enter / Space、スキップ / Esc |
+| `SceneFlow` | — | — | シーンの切り替え（暗転 0.35 秒）。結果と設定を `Last`・`LastConfig` に置いて Ending へ渡す。読み込みが終わるまで次の切り替えを受けない |
 
 **開始直後の案内**（基本設計 4.5）: `SessionStarted` を受けたら `PlacementMode` を開き、案内「まずは棚を 3 台置きましょう（無料）」。完了時に棚が 0 台なら確認ダイアログ、道具棚がなければヒント。完了後に仕入れボタンを光らせる。
 
@@ -1208,10 +1210,10 @@ public sealed class GameRunner : MonoBehaviour
 
 ```
 受けたら列に足す: MonthEnded → 月末収支, StarRaised → 星アップ,
-                 YearEnded → 年末審査, GameEnded → 結果発表
+                 YearEnded → 年末審査, GameEnded → Ending シーンへ移る
 列が空でなければ Pause(Modal)
 先頭を出す。閉じたら次へ（星アップもダイアログ。2026-10-29 に変更）
-列が空になったら Resume(Modal)（結果発表は閉じない）
+列が空になったら Resume(Modal)（GameEnded は列に残し、移るまで止めておく）
 ```
 
 ### 11.6 吹き出しのセリフ（CommentTable）

@@ -8,13 +8,15 @@ using UnityEngine;
 namespace Shop.Editor
 {
     /// <summary>
-    /// Game シーンと Title シーンを組み立てる（kousei.md 2 章のシーン）。カメラ、GameRunner、EventRouter、View、配置モードを置いてつなぐ。
+    /// Title・Opening・Game・Ending の各シーンを組み立てる（kousei.md 2 章のシーン）。カメラ、GameRunner、EventRouter、View、配置モードを置いてつなぐ。
     /// 作り直すと手で足した物は消えるので、シーンを手で触り始めたら使わない。
     /// </summary>
     public static class GameSceneBuilder
     {
         const string ScenePath = "Assets/_Project/Scenes/Game.unity";
         const string TitleScenePath = "Assets/_Project/Scenes/Title.unity";
+        const string OpeningScenePath = "Assets/_Project/Scenes/Opening.unity";
+        const string EndingScenePath = "Assets/_Project/Scenes/Ending.unity";
         const string FontPath = "Assets/_Project/Fonts/MPLUSRounded1c-Regular.ttf";
 
         [MenuItem("Shop/Build Game Scene")]
@@ -56,8 +58,6 @@ namespace Shop.Editor
             var expand = ui.AddComponent<ExpandPanel>();
             var merchantPanel = ui.AddComponent<MerchantPanel>();
             var modal = ui.AddComponent<ModalQueue>();
-            var result = ui.AddComponent<ResultDialog>();
-            var submitter = ui.AddComponent<UnityroomScoreSubmitter>();
             var font = ui.AddComponent<ImGuiFont>();
             var tips = ui.AddComponent<TipsPanel>();
             var help = ui.AddComponent<HelpPanel>();
@@ -97,9 +97,6 @@ namespace Shop.Editor
             Set(shelfPanel, "_camera", cam);
             Set(shelfPanel, "_placement", placement);
             Set(modal, "_runner", runner);
-            Set(modal, "_result", result);
-            Set(result, "_runner", runner);
-            Set(result, "_submitter", submitter);
             Set(font, "_font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
             Set(tips, "_runner", runner);
             Set(tips, "_camera", cam);
@@ -117,28 +114,46 @@ namespace Shop.Editor
             SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal, help });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddToBuildSettings(ScenePath, 1);
+            UpdateBuildSettings();
             Debug.Log($"Game シーンを作りました: {ScenePath}");
         }
 
-        /// <summary>Title シーン（SC-01）。カメラとタイトル画面だけ。ビルドの最初のシーンにする。</summary>
+        /// <summary>Title シーン（SC-01）。ビルドの最初のシーン。</summary>
         [MenuItem("Shop/Build Title Scene")]
-        public static void BuildTitle()
+        public static void BuildTitle() =>
+            BuildScreen(TitleScenePath, "Title", new Color(0.22f, 0.3f, 0.22f), go => go.AddComponent<TitleScreen>());
+
+        /// <summary>Opening シーン（SC-12）。</summary>
+        [MenuItem("Shop/Build Opening Scene")]
+        public static void BuildOpening() =>
+            BuildScreen(OpeningScenePath, "Opening", new Color(0.12f, 0.14f, 0.2f), go => go.AddComponent<OpeningScreen>());
+
+        /// <summary>Ending シーン（SC-11）。スコアの送信もここ。</summary>
+        [MenuItem("Shop/Build Ending Scene")]
+        public static void BuildEnding() =>
+            BuildScreen(EndingScenePath, "Ending", new Color(0.24f, 0.17f, 0.14f), go =>
+            {
+                var submitter = go.AddComponent<UnityroomScoreSubmitter>();
+                Set(go.AddComponent<EndingScreen>(), "_submitter", submitter);
+            });
+
+        /// <summary>カメラと 1 つの画面だけのシーンを作る。</summary>
+        static void BuildScreen(string path, string name, Color background, System.Action<GameObject> addScreen)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.22f, 0.3f, 0.22f);
+            cam.backgroundColor = background;
             camGo.transform.position = new Vector3(0, 0, -10);
-            var title = new GameObject("Title");
-            title.AddComponent<TitleScreen>();
-            Set(title.AddComponent<ImGuiFont>(), "_font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
+            var screen = new GameObject(name);
+            addScreen(screen);
+            Set(screen.AddComponent<ImGuiFont>(), "_font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
 
-            EditorSceneManager.SaveScene(scene, TitleScenePath);
-            AddToBuildSettings(TitleScenePath, 0);
-            Debug.Log($"Title シーンを作りました: {TitleScenePath}");
+            EditorSceneManager.SaveScene(scene, path);
+            UpdateBuildSettings();
+            Debug.Log($"{name} シーンを作りました: {path}");
         }
 
         static void Set(Object target, string field, Object value)
@@ -157,12 +172,12 @@ namespace Shop.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>ビルドのシーン一覧の index 番目に置く（Title が 0、Game が 1）。</summary>
-        static void AddToBuildSettings(string path, int index)
+        /// <summary>ビルドのシーン一覧を、Title → Opening → Game → Ending の順にする（まだ作っていないものは飛ばす）。</summary>
+        static void UpdateBuildSettings()
         {
-            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.RemoveAll(s => s.path == path);
-            scenes.Insert(Mathf.Min(index, scenes.Count), new EditorBuildSettingsScene(path, true));
+            var scenes = new List<EditorBuildSettingsScene>();
+            foreach (var path in new[] { TitleScenePath, OpeningScenePath, ScenePath, EndingScenePath })
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null) scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
     }
