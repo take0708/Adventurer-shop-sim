@@ -77,8 +77,7 @@ namespace Shop.Game
             foreach (var item in items)
             {
                 bool current = shelf.Item == item;
-                var label = new GUIContent($"{item.Name} {item.SellPrice}G（倉庫 {session.Warehouse.Count(item)}）", ItemIcon.TextureOf(db, item));
-                if (GUILayout.Toggle(current, label, GUI.skin.button, GUILayout.Height(30)) && !current)
+                if (ItemIcon.Toggle(db, item, current, $"{item.Name} {item.SellPrice}G\n倉庫 {session.Warehouse.Count(item)}") && !current)
                 {
                     var r = session.AssignShelf(shelf.FixtureId, item);
                     message = r.Ok ? $"{item.Name}を並べました" : FailReasonText.Get(r.Reason);

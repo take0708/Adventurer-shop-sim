@@ -204,7 +204,7 @@ namespace Shop.Game
             ImGuiBlocker.Register(area);
             GUILayout.BeginArea(area, GUI.skin.box);
             // 画面が低いと中身が入りきらないので、中身はスクロールにして「完了」はいつも下に出す
-            _scroll = GUILayout.BeginScrollView(_scroll);
+            _scroll = GUILayout.BeginScrollView(_scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
             GUILayout.Label("<b>配置モード</b>（時間は止まっています）", new GUIStyle(GUI.skin.label) { richText = true });
             var state = Session.State;
             var layout = Session.Layout;
