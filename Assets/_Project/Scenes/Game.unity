@@ -155,7 +155,6 @@ MonoBehaviour:
   _wall: {r: 0.4, g: 0.3, b: 0.22, a: 1}
   _entrance: {r: 0.95, g: 0.9, b: 0.55, a: 1}
   _road: {r: 0.6, g: 0.6, b: 0.55, a: 1}
-  _leftMargin: 3
 --- !u!4 &386024952
 Transform:
   m_ObjectHideFlags: 0

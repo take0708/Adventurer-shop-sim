@@ -13,10 +13,12 @@ namespace Shop.Game
         [SerializeField] Color _wall = new Color(0.4f, 0.3f, 0.22f);
         [SerializeField] Color _entrance = new Color(0.95f, 0.9f, 0.55f);
         [SerializeField] Color _road = new Color(0.6f, 0.6f, 0.55f);
-        [Tooltip("画面の左に配置モードのパネルがあるぶん、店を右に寄せる（ユニット）")]
-        [SerializeField] float _leftMargin = 3f;
+
+        const float SideWall = 0.3125f;
+        const float PanelGap = 8f;
 
         int _builtStage;
+        (int Stage, int Width, int Height, bool Placing) _fitted;
 
         public void Handle(GameEvent e)
         {
@@ -41,13 +43,22 @@ namespace Shop.Game
                 }
 
             // 壁（左・右・上）。入口のある下は開けて、入口の下に道を描く
-            const float side = 0.3125f, top = 0.5f;   // 絵の幅（10 ドット、16 ドット）
+            const float side = SideWall, top = 0.5f;   // 絵の幅（10 ドット、16 ドット）
             AddArea("Wall Left", "wall_side", _wall, new Vector2(-side, 0f), new Vector2(side, layout.Height));
             AddArea("Wall Right", "wall_side", _wall, new Vector2(layout.Width, 0f), new Vector2(side, layout.Height));
             AddArea("Wall Top", "wall_top", _wall, new Vector2(-side, layout.Height), new Vector2(layout.Width + side * 2f, top));
             AddArea("Road", "road", _road, new Vector2(layout.Entrance.X, -3f), new Vector2(1f, 3f));
 
-            FitCamera(layout);
+        }
+
+        /// <summary>店の広さ、画面の大きさ、配置モードの開け閉めが変わったらカメラを合わせ直す。</summary>
+        void LateUpdate()
+        {
+            if (_camera == null || _builtStage == 0) return;
+            var now = (_builtStage, _camera.pixelWidth, _camera.pixelHeight, _runner.IsPausedBy(PauseReason.Placement));
+            if (now == _fitted) return;
+            _fitted = now;
+            FitCamera(_runner.Session.Layout, now.Item4);
         }
 
         /// <summary>左下 min、大きさ size（マス単位）の場所に絵を敷き詰める。絵がなければ色で塗る。</summary>
@@ -67,17 +78,30 @@ namespace Shop.Game
             sr.transform.localScale = Vector3.one * TilePosition.TileSize;
         }
 
-        void FitCamera(ShopLayout layout)
+        /// <summary>
+        /// 店を画面の左右の真ん中に置く。配置モードのパネルに店の左の壁が隠れるときだけ、隠れる分を右へずらす。
+        /// </summary>
+        void FitCamera(ShopLayout layout, bool placing)
         {
-            if (_camera == null) return;
             float s = TilePosition.TileSize;
             // 下に道の 2 マス、上と左右に 1 マスの余白
-            float worldW = (layout.Width + 2 + _leftMargin) * s;
+            float worldW = (layout.Width + 2) * s;
             float worldH = (layout.Height + 3) * s;
             _camera.orthographic = true;
             _camera.orthographicSize = Mathf.Max(worldH * 0.5f, worldW * 0.5f / _camera.aspect);
-            var center = TilePosition.Origin + new Vector3(layout.Width * 0.5f - _leftMargin * 0.5f, layout.Height * 0.5f - 1f) * s;
-            _camera.transform.position = new Vector3(center.x, center.y, -10f);
+
+            float shift = 0f;
+            if (placing)
+            {
+                float unitsPerPixel = _camera.orthographicSize * 2f / _camera.pixelHeight;
+                float screenW = _camera.pixelWidth * unitsPerPixel;
+                float margin = (screenW - (layout.Width + SideWall * 2f) * s) * 0.5f;
+                float panel = (8f + PlacementMode.PanelWidth + PanelGap) * unitsPerPixel;
+                // 右の壁が画面の外に出るほどはずらさない
+                shift = Mathf.Clamp(panel - margin, 0f, Mathf.Max(0f, margin));
+            }
+            var center = TilePosition.Origin + new Vector3(layout.Width * 0.5f, layout.Height * 0.5f - 1f) * s;
+            _camera.transform.position = new Vector3(center.x - shift, center.y, -10f);
         }
     }
 }
