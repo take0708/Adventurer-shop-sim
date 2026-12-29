@@ -56,6 +56,7 @@ namespace Shop.Game
                 "限定品は特売台（1 台まで）にだけ並べられます。",
                 "右上の || で時間を止める、▶ で普通の速さ、▶▶ で 2 倍速です。",
                 "拡張・行商人の画面は Esc / Enter でも閉じられます。",
+                "右下の「タイトルへ」で、途中でやめてタイトルに戻れます。進みは保存されません。",
             },
         };
 
@@ -63,6 +64,7 @@ namespace Shop.Game
         [SerializeField] ExpandPanel _expand;
         [SerializeField] MerchantPanel _merchant;
         [SerializeField] ModalQueue _modal;
+        [SerializeField] TitleConfirmPanel _titleConfirm;
 
         int _page;
         Vector2 _scroll;
@@ -75,7 +77,7 @@ namespace Shop.Game
 
         /// <summary>今ヘルプを開けるか。ほかのダイアログが出ている間は開けない。</summary>
         public bool CanOpen =>
-            _runner.Session != null && !_runner.Session.IsEnded && !_expand.IsOpen && !_merchant.IsOpen && !_modal.IsShowing;
+            _runner.Session != null && !_runner.Session.IsEnded && !_expand.IsOpen && !_merchant.IsOpen && !_titleConfirm.IsOpen && !_modal.IsShowing;
 
         public void Open()
         {

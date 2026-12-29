@@ -1159,7 +1159,7 @@ public sealed class GameRunner : MonoBehaviour
     void Route() => _router.Dispatch(Session.DrainEvents());   // 一時停止中もコマンドのイベントを配る
 }
 
-[Flags] public enum PauseReason { None = 0, User = 1, Placement = 2, Expand = 4, Merchant = 8, Modal = 16, Help = 32 }
+[Flags] public enum PauseReason { None = 0, User = 1, Placement = 2, Expand = 4, Merchant = 8, Modal = 16, Help = 32, Quit = 64 }
 ```
 
 - 一時停止は**理由ごとのフラグ**で持つ（配置モード中に月末収支が出る… ことはないが、ユーザーの ⏸ と行商人パネルが重なるなどに備える）
@@ -1199,6 +1199,7 @@ public sealed class GameRunner : MonoBehaviour
 | `StarUpDialog` | SC-09 | 止める | 「★n になりました！」、解禁された品、来店数と予算。OK / Enter / Space で閉じる（2026-10-29 に止めない 2 秒の演出から変更） |
 | `YearReviewDialog` | SC-10 | 止める | `YearRecord`、講評 |
 | `EndingScreen` | SC-11 | —（Ending シーン） | 文章（`StoryText.Ending`）→ `GameResult`、スコア送信、もう一度 / タイトルへ。送信中はシーンを離れられない（通信が切れるため） |
+| `TitleConfirmPanel` | SC-13 | 止める（Quit） | 下のメニュー右端の「タイトルへ」で開く。続ける / Esc で閉じ、タイトルに戻る で Title シーンへ |
 | `OpeningScreen` | SC-12 | —（Opening シーン） | 文章（`StoryText.Opening`）を 1 ページずつ。次へ / Enter / Space、スキップ / Esc |
 | `SceneFlow` | — | — | シーンの切り替え（暗転 0.35 秒）。結果と設定を `Last`・`LastConfig` に置いて Ending へ渡す。読み込みが終わるまで次の切り替えを受けない |
 

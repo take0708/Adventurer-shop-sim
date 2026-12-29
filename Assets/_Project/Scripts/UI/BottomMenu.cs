@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Shop.Game
 {
     /// <summary>
-    /// 画面下のメニュー（SC-02 下、shousaisekkei.md 11.4）: 仕入れ / 配置 / 拡張。行商人がいる間は [行商人 残り n 秒]。
+    /// 画面下のメニュー（SC-02 下、shousaisekkei.md 11.4）: 仕入れ / 配置 / 拡張、右端にタイトルへ。行商人がいる間は [行商人 残り n 秒]。
     /// 仮の UI: IMGUI で描く。日本語フォントを決めたら uGUI ＋ TextMeshPro に置き換える（kousei.md 11 章）。
     /// </summary>
     public sealed class BottomMenu : MonoBehaviour
@@ -15,11 +15,12 @@ namespace Shop.Game
         [SerializeField] ExpandPanel _expand;
         [SerializeField] MerchantPanel _merchant;
         [SerializeField] ModalQueue _modal;
+        [SerializeField] TitleConfirmPanel _titleConfirm;
 
         void OnGUI()
         {
             var session = _runner.Session;
-            if (session == null || HelpPanel.AnyOpen || _placement.IsOpen || _expand.IsOpen || _merchant.IsOpen || (_modal != null && _modal.IsShowing)) return;
+            if (session == null || HelpPanel.AnyOpen || _placement.IsOpen || _expand.IsOpen || _merchant.IsOpen || _titleConfirm.IsOpen || (_modal != null && _modal.IsShowing)) return;
             var m = session.Merchant;
             bool merchant = m.State == MerchantState.Present;
             // デバッグ用のボタン（「D:」）はエディタと開発ビルドだけに出す
@@ -68,6 +69,11 @@ namespace Shop.Game
                     _runner.DebugSkipToMonthEnd();
             }
             GUILayout.FlexibleSpace();
+            if (Button(GUILayout.Button("タイトルへ", GUILayout.Height(40), GUILayout.Width(90))))
+            {
+                _wholesaler.Close();
+                _titleConfirm.Open();
+            }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }

@@ -363,6 +363,7 @@ GameObject:
   - component: {fileID: 738801585}
   - component: {fileID: 738801584}
   - component: {fileID: 738801583}
+  - component: {fileID: 738801594}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -386,6 +387,7 @@ MonoBehaviour:
   _expand: {fileID: 738801588}
   _merchant: {fileID: 738801587}
   _modal: {fileID: 738801586}
+  _titleConfirm: {fileID: 738801594}
 --- !u!114 &738801584
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -406,6 +408,7 @@ MonoBehaviour:
   _expand: {fileID: 738801588}
   _merchant: {fileID: 738801587}
   _modal: {fileID: 738801586}
+  _titleConfirm: {fileID: 738801594}
   _months: 2
   _rotateSeconds: 8
 --- !u!114 &738801585
@@ -507,6 +510,7 @@ MonoBehaviour:
   _expand: {fileID: 738801588}
   _merchant: {fileID: 738801587}
   _modal: {fileID: 738801586}
+  _titleConfirm: {fileID: 738801594}
 --- !u!114 &738801592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -536,6 +540,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &738801594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 738801582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10900385306e1e44e81a18897859f92b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shop.Game::Shop.Game.TitleConfirmPanel
+  _runner: {fileID: 1853177867}
 --- !u!1 &850029268
 GameObject:
   m_ObjectHideFlags: 0
@@ -884,6 +901,7 @@ MonoBehaviour:
   - {fileID: 738801587}
   - {fileID: 738801586}
   - {fileID: 738801583}
+  - {fileID: 738801594}
 --- !u!4 &1853177869
 Transform:
   m_ObjectHideFlags: 0

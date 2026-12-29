@@ -61,6 +61,7 @@ namespace Shop.Editor
             var font = ui.AddComponent<ImGuiFont>();
             var tips = ui.AddComponent<TipsPanel>();
             var help = ui.AddComponent<HelpPanel>();
+            var titleConfirm = ui.AddComponent<TitleConfirmPanel>();
 
             Set(runner, "_database", db);
             Set(runner, "_router", router);
@@ -110,8 +111,12 @@ namespace Shop.Editor
             Set(help, "_expand", expand);
             Set(help, "_merchant", merchantPanel);
             Set(help, "_modal", modal);
+            Set(help, "_titleConfirm", titleConfirm);
+            Set(menu, "_titleConfirm", titleConfirm);
+            Set(tips, "_titleConfirm", titleConfirm);
+            Set(titleConfirm, "_runner", runner);
             // 描き直しの順: 床 → 配置物 → 棚の中身 → カウンター → 客 → 行商人 → 文字 → 配置モード → パネル → 月末などのダイアログ
-            SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal, help });
+            SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal, help, titleConfirm });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             UpdateBuildSettings();

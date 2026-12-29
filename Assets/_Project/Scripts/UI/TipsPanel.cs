@@ -20,6 +20,7 @@ namespace Shop.Game
         [SerializeField] ExpandPanel _expand;
         [SerializeField] MerchantPanel _merchant;
         [SerializeField] ModalQueue _modal;
+        [SerializeField] TitleConfirmPanel _titleConfirm;
         [Tooltip("この月まで出す")]
         [SerializeField] int _months = 2;
         [Tooltip("一般的なヒントを切り替える間隔（秒、実時間）")]
@@ -31,7 +32,7 @@ namespace Shop.Game
         {
             var s = _runner.Session;
             if (s == null || s.IsEnded || s.Clock.Month > _months || HelpPanel.AnyOpen) return;
-            if (_shelfPanel.IsOpen || _expand.IsOpen || _merchant.IsOpen || _modal.IsShowing) return;
+            if (_shelfPanel.IsOpen || _expand.IsOpen || _merchant.IsOpen || _titleConfirm.IsOpen || _modal.IsShowing) return;
             if (_title == null)
             {
                 _title = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, wordWrap = false };
