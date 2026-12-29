@@ -117,21 +117,193 @@ namespace Shop.Editor
             Set(titleConfirm, "_runner", runner);
             // 描き直しの順: 床 → 配置物 → 棚の中身 → カウンター → 客 → 行商人 → 文字 → 配置モード → パネル → 月末などのダイアログ
             SetList(router, "_handlers", new List<Object> { grid, fixtures, shelves, counters, customers, merchantView, floating, bubbles, placement, wholesaler, shelfPanel, expand, merchantPanel, modal, help, titleConfirm });
+            AddShopAudio();
+            AddMusic("bgm_shop");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             UpdateBuildSettings();
             Debug.Log($"Game シーンを作りました: {ScenePath}");
         }
 
+        /// <summary>開いている Game シーンに、効果音（ShopAudio）を足す（あれば作り直す）。保存はしない。</summary>
+        [MenuItem("Shop/Add Shop Audio")]
+        public static void AddShopAudio()
+        {
+            var gameGo = GameObject.Find("Game");
+            var router = gameGo != null ? gameGo.GetComponent<EventRouter>() : null;
+            if (router == null)
+            {
+                Debug.LogError("Game シーンを開いてから実行する");
+                return;
+            }
+            var old = Object.FindAnyObjectByType<ShopAudio>();
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            var audio = new GameObject("Audio").AddComponent<ShopAudio>();
+            Set(audio, "_purchase", LoadClip("se_purchase"));
+            Set(audio, "_nothingFound", LoadClip("se_nothing_found"));
+
+            var handlers = new List<Object>();
+            var p = new SerializedObject(router).FindProperty("_handlers");
+            for (int i = 0; i < p.arraySize; i++)
+            {
+                var h = p.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (h != null) handlers.Add(h);
+            }
+            handlers.Add(audio);
+            SetList(router, "_handlers", handlers);
+            EditorSceneManager.MarkSceneDirty(router.gameObject.scene);
+        }
+
+        /// <summary>開いているシーンに、そのシーンの BGM（SceneMusic）を足す（あれば作り直す）。保存はしない。</summary>
+        [MenuItem("Shop/Add Scene Music")]
+        public static void AddSceneMusic()
+        {
+            switch (EditorSceneManager.GetActiveScene().name)
+            {
+                // タイトルとオープニングは同じ曲にして、途切れずに続ける
+                case SceneFlow.Title:
+                case SceneFlow.Opening: AddMusic("bgm_title"); break;
+                case SceneFlow.Game: AddMusic("bgm_shop"); break;
+                case SceneFlow.Ending: AddMusic("bgm_ending"); break;
+                default: Debug.LogError("Title・Opening・Game・Ending のどれかを開いてから実行する"); break;
+            }
+        }
+
+        static void AddMusic(string clip)
+        {
+            var cam = Object.FindAnyObjectByType<Camera>();
+            if (cam.GetComponent<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
+            var old = Object.FindAnyObjectByType<SceneMusic>();
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var music = new GameObject("Music").AddComponent<SceneMusic>();
+            Set(music, "_clip", LoadClip(clip));
+            EditorSceneManager.MarkSceneDirty(music.gameObject.scene);
+        }
+
+        static AudioClip LoadClip(string name)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/_Project/Audio/{name}.wav");
+            if (clip == null) Debug.LogError($"音がない: {name}.wav（tools/make_audio.py で作る）");
+            return clip;
+        }
+
         /// <summary>Title シーン（SC-01）。ビルドの最初のシーン。</summary>
         [MenuItem("Shop/Build Title Scene")]
         public static void BuildTitle() =>
-            BuildScreen(TitleScenePath, "Title", new Color(0.22f, 0.3f, 0.22f), go => go.AddComponent<TitleScreen>());
+            BuildScreen(TitleScenePath, "Title", new Color(0.36f, 0.55f, 0.36f), go =>
+            {
+                go.AddComponent<TitleScreen>();
+                AssignUiArt();
+                AddTitleBackdrop();
+            });
+
+        /// <summary>開いている Title か Opening のシーンに、ボタンなどの絵（Sprites/UI）を登録する。保存はしない。</summary>
+        [MenuItem("Shop/Assign UI Art")]
+        public static void AssignUiArt()
+        {
+            MonoBehaviour screen = Object.FindAnyObjectByType<TitleScreen>();
+            if (screen == null) screen = Object.FindAnyObjectByType<OpeningScreen>();
+            if (screen == null)
+            {
+                Debug.LogError("Title か Opening のシーンを開いてから実行する");
+                return;
+            }
+            var art = new List<Object>();
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Sprites/UI" }))
+                art.Add(AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid)));
+            art.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            SetList(screen, "_art", art);
+            EditorSceneManager.MarkSceneDirty(screen.gameObject.scene);
+        }
+
+        /// <summary>開いている Title シーンに、背景の店を足す（あれば作り直す）。保存はしない。</summary>
+        [MenuItem("Shop/Add Title Backdrop")]
+        public static void AddTitleBackdrop()
+        {
+            var screen = Object.FindAnyObjectByType<TitleScreen>();
+            var cam = Object.FindAnyObjectByType<Camera>();
+            if (screen == null || cam == null)
+            {
+                Debug.LogError("Title シーンを開いてから実行する");
+                return;
+            }
+            var old = Object.FindAnyObjectByType<TitleBackdrop>();
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            var root = new GameObject("Backdrop");
+            var backdrop = root.AddComponent<TitleBackdrop>();
+            var runner = AddShop(root, backdrop);
+            Set(backdrop, "_runner", runner);
+            Set(backdrop, "_camera", cam);
+            EditorSceneManager.MarkSceneDirty(root.scene);
+        }
+
+        /// <summary>開いている Opening シーンに、背景の店を足す（あれば作り直す）。保存はしない。</summary>
+        [MenuItem("Shop/Add Opening Backdrop")]
+        public static void AddOpeningBackdrop()
+        {
+            var screen = Object.FindAnyObjectByType<OpeningScreen>();
+            var cam = Object.FindAnyObjectByType<Camera>();
+            if (screen == null || cam == null)
+            {
+                Debug.LogError("Opening シーンを開いてから実行する");
+                return;
+            }
+            var old = Object.FindAnyObjectByType<OpeningBackdrop>();
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            var root = new GameObject("Backdrop");
+            var backdrop = root.AddComponent<OpeningBackdrop>();
+            // 撮り終えたら店だけを止めるので、店は子に分ける
+            var shop = new GameObject("Shop");
+            shop.transform.SetParent(root.transform, false);
+            var runner = AddShop(shop, null);
+            Set(backdrop, "_runner", runner);
+            Set(backdrop, "_router", shop.GetComponent<EventRouter>());
+            Set(backdrop, "_customers", shop.GetComponentInChildren<CustomerView>());
+            Set(backdrop, "_camera", cam);
+            Set(screen, "_backdrop", backdrop);
+            cam.backgroundColor = new Color(0.36f, 0.55f, 0.36f);   // 本編の店の外と同じ色
+            EditorSceneManager.MarkSceneDirty(root.scene);
+        }
+
+        /// <summary>root に、見せるだけの店（GameRunner、EventRouter、View）を足す。last は View のあとにイベントを受ける物。</summary>
+        static GameRunner AddShop(GameObject root, MonoBehaviour last)
+        {
+            var runner = root.AddComponent<GameRunner>();
+            var router = root.AddComponent<EventRouter>();
+            var views = new List<Object>
+            {
+                AddView<GridView>(root, "Grid", runner), AddView<FixtureView>(root, "Fixtures", runner),
+                AddView<ShelfView>(root, "Shelves", runner), AddView<CounterView>(root, "Counters", runner),
+                AddView<CustomerView>(root, "Customers", runner),
+            };
+            if (last != null) views.Add(last);
+            Set(runner, "_database", AssetDatabase.LoadAssetAtPath<GameDatabase>(GameDatabase.DefaultPath));
+            Set(runner, "_router", router);
+            SetList(router, "_handlers", views);
+            return runner;
+        }
+
+        static T AddView<T>(GameObject root, string name, GameRunner runner) where T : MonoBehaviour
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root.transform, false);
+            var view = go.AddComponent<T>();
+            Set(view, "_runner", runner);
+            return view;
+        }
 
         /// <summary>Opening シーン（SC-12）。</summary>
         [MenuItem("Shop/Build Opening Scene")]
         public static void BuildOpening() =>
-            BuildScreen(OpeningScenePath, "Opening", new Color(0.12f, 0.14f, 0.2f), go => go.AddComponent<OpeningScreen>());
+            BuildScreen(OpeningScenePath, "Opening", new Color(0.36f, 0.55f, 0.36f), go =>
+            {
+                go.AddComponent<OpeningScreen>();
+                AssignUiArt();
+                AddOpeningBackdrop();
+            });
 
         /// <summary>Ending シーン（SC-11）。スコアの送信もここ。</summary>
         [MenuItem("Shop/Build Ending Scene")]
@@ -154,6 +326,7 @@ namespace Shop.Editor
             camGo.transform.position = new Vector3(0, 0, -10);
             var screen = new GameObject(name);
             addScreen(screen);
+            AddMusic(name == SceneFlow.Ending ? "bgm_ending" : "bgm_title");
             Set(screen.AddComponent<ImGuiFont>(), "_font", AssetDatabase.LoadAssetAtPath<Font>(FontPath));
 
             EditorSceneManager.SaveScene(scene, path);

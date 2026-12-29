@@ -20,6 +20,18 @@ namespace Shop.Editor
         {
             if (!assetPath.StartsWith(Root + "/")) return;
             var ti = (TextureImporter)assetImporter;
+            if (assetPath.StartsWith(Root + "/UI/"))
+            {
+                // ボタンなどの枠。縮めずに出すので、ドットをぼかさない
+                ti.textureType = TextureImporterType.GUI;
+                ti.npotScale = TextureImporterNPOTScale.None;
+                ti.filterMode = FilterMode.Point;
+                ti.mipmapEnabled = false;
+                ti.alphaIsTransparency = true;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
             ti.spritePixelsPerUnit = PixelsPerTile;
@@ -35,7 +47,7 @@ namespace Shop.Editor
             ti.textureCompression = TextureImporterCompression.Uncompressed;
         }
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         /// <summary>ファイル名（客は「職業_」で始まる名前）を ID と合わせて、アセットに絵を登録する。絵のない物は変えない。</summary>
         [MenuItem("Shop/Assign Sprites")]

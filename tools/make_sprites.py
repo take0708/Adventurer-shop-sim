@@ -1,8 +1,9 @@
 """ドット絵の素材を描いて PNG に書き出す（標準ライブラリだけで動く）。
 
 使い方: python tools/make_sprites.py [プレビューの出力先.png]
-出力先: Assets/_Project/Sprites/{Items,Customers,Fixtures,Characters,View}/<id>.png
+出力先: Assets/_Project/Sprites/{Items,Customers,Fixtures,Characters,View,UI}/<id>.png
 1 マス = 32 ドット。画面の倍率が半端でもドットがそろって見えるように、SCALE 倍（1 マス 128px）で書き出す。
+UI は画面にそのままの大きさで出し、角を残して伸ばす（9 分割）ので、UI_SCALE 倍で書き出す。
 ファイル名はデータの id に合わせる。Unity への取り込みは SpriteImport.cs、登録はメニュー Shop/Assign Sprites。
 """
 import math
@@ -13,6 +14,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "Assets" / "_Project" / "Sprites"
 SCALE = 4
+UI_SCALE = 3
 INK = (43, 29, 46)
 
 
@@ -716,6 +718,40 @@ def wall_side():
     return s
 
 
+# ---- UI（16x16。まわり 5 ドットを残して、真ん中を伸ばす。TitleScreen の Border と合わせる） ----
+def board(r, light=0.0, down=False):
+    """びょうを打った板のボタン。down は押し込んだ形（1 ドット下がって、下の厚みが消える）。"""
+    r = tuple(mix(c, (255, 246, 210), light) for c in r)
+    top = 2 if down else 1
+    s = Sprite(16, 16).part(rect(1, top, 14, 14), r)
+    if not down:
+        s.flat(rect(1, 13, 14, 14), mix(r[2], INK, .35))              # 板の厚み
+        s.flat(rect(1, 12, 14, 12), r[2])
+    s.flat(rect(5, top + 3, 10, top + 3), mix(r[1], r[2], .35))        # 木目
+    for x in (3, 12):
+        for y in (top + 2, 10):
+            s.dots(GOLD[1], (x, y))
+    return s.outline()
+
+
+def panel():
+    s = Sprite(16, 16).part(rect(1, 1, 14, 14), WOOD).flat(rect(3, 3, 12, 12), INK)
+    return s.flat(rect(4, 4, 11, 11), mix(DWOOD[1], INK, .45)).outline()
+
+
+def paper():
+    s = Sprite(16, 16).part(rect(1, 1, 14, 14), ramp("f0dcb0")).outline()
+    return s
+
+
+START, PLANK = ramp("3f7d48"), ramp("8f5630")
+UI = {
+    "button": lambda: board(PLANK), "button_hover": lambda: board(PLANK, .18), "button_down": lambda: board(PLANK, down=True),
+    "start": lambda: board(START), "start_hover": lambda: board(START, .18), "start_down": lambda: board(START, down=True),
+    "panel": panel, "paper": paper,
+}
+
+
 def named(name, f):
     f.__name__ = name
     return f
@@ -729,6 +765,7 @@ GROUPS = {
     "Fixtures": [shelf_tool, shelf_weapon, shelf_armor, bargain_table, counter, plant, armor_stand, rug],
     "View": [floor_a, floor_b, entrance, road, wall_top, wall_side]
             + [named(n, lambda n=n: emote(n)) for n in EMOTES],
+    "UI": [named(n, f) for n, f in UI.items()],
 }
 
 
@@ -757,7 +794,8 @@ def main():
         for f in fs:
             s = f()
             sprites.append(s)
-            write_png(OUT / folder / f"{f.__name__}.png", s.w * SCALE, s.h * SCALE, scale(s.clipped(), SCALE))
+            k = UI_SCALE if folder == "UI" else SCALE
+            write_png(OUT / folder / f"{f.__name__}.png", s.w * k, s.h * k, scale(s.clipped(), k))
     if len(sys.argv) > 1:
         preview(sys.argv[1], sprites)
     print(f"{len(sprites)} 枚を {OUT} に書き出しました")

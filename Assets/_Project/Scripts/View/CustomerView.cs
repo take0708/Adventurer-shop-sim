@@ -73,14 +73,22 @@ namespace Shop.Game
         {
             if (_runner.Session == null) return;
             float dt = _runner.IsPaused ? 0f : Time.unscaledDeltaTime * _runner.Speed;
+            Advance(dt, Time.unscaledDeltaTime);
+        }
+
+        /// <summary>フレームを待たずに、歩きと吹き出しを seconds ぶん進める（オープニングの静止画を撮るとき）。</summary>
+        public void Advance(float seconds) => Advance(seconds, seconds);
+
+        void Advance(float walk, float emote)
+        {
             foreach (var v in _views.Values)
             {
-                v.Elapsed += dt;
+                v.Elapsed += walk;
                 float t = v.Duration <= 0f ? 1f : Mathf.Clamp01(v.Elapsed / v.Duration);
                 v.Body.transform.position = Vector3.Lerp(v.From, v.To, t);
                 if (v.EmoteLeft > 0f)
                 {
-                    v.EmoteLeft -= Time.unscaledDeltaTime;
+                    v.EmoteLeft -= emote;
                     if (v.EmoteLeft <= 0f) v.Emote.enabled = false;
                 }
             }
