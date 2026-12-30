@@ -878,6 +878,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Shop.Game::Shop.Game.SceneMusic
   _clip: {fileID: 8300000, guid: 67da631715997f648b6fcb3ab8f0ff31, type: 3}
+  _loopSeconds: 76.8
   _volume: 0.3
 --- !u!4 &1477054160
 Transform:

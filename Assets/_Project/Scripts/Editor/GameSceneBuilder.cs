@@ -177,7 +177,12 @@ namespace Shop.Editor
             var old = Object.FindAnyObjectByType<SceneMusic>();
             if (old != null) Object.DestroyImmediate(old.gameObject);
             var music = new GameObject("Music").AddComponent<SceneMusic>();
-            Set(music, "_clip", LoadClip(clip));
+            var audio = LoadClip(clip);
+            Set(music, "_clip", audio);
+            // 1 周の長さは取り込んだ音から決める（WebGL では圧縮の余白が付き、実行中の clip.length は少し長くなる）
+            var so = new SerializedObject(music);
+            so.FindProperty("_loopSeconds").floatValue = MusicPlayer.LoopSecondsOf(audio);
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(music.gameObject.scene);
         }
 

@@ -2,12 +2,16 @@
 
 使い方: python tools/make_audio.py
 出力先: Assets/_Project/Audio/
-  bgm_shop.wav          店の BGM（ヘ長調、4/4、32 小節。末尾の余韻を先頭に重ねてあり、そのままループできる）
+  bgm_shop.wav          店の BGM（ヘ長調、4/4、32 小節）
   bgm_title.wav         タイトルとオープニングの BGM（店の曲のメロディを、ゆっくり静かに）
   bgm_ending.wav        エンディングの BGM（3 拍子）
   se_purchase.wav       客が買ってくれたとき
   se_nothing_found.wav  客が欲しいものを見つけられず帰るとき
 曲も音色もこのファイルの中の数値だけで作っている（外部の音源や生成 AI は使わない）。
+
+BGM は、曲の 1 周の前に「曲の終わり」、後ろに「曲の頭」を MARGIN 秒ずつ付けて書き出す。ゲームは読み込んだ後に
+真ん中の 1 周だけを切り出してループする（SceneMusic.cs の MusicPlayer）。WebGL の圧縮はファイルの前後に短い無音を
+付けるので、付け足した部分ごと捨てないと、くり返しの継ぎ目で途切れるため。
 """
 import array
 import math
@@ -18,6 +22,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "Assets" / "_Project" / "Audio"
 RATE = 32000
+MARGIN = .1  # 変えるときは MusicPlayer.Margin もそろえる
 TAU = math.tau
 NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
@@ -135,14 +140,21 @@ class Mix:
             shape(self.left, .001, .08)
             shape(self.right, .001, .08)
         g = peak * 32767 / max(max(map(abs, self.left)), max(map(abs, self.right)))
-        pcm = array.array("h", (round(v * g) for lr in zip(self.left, self.right) for v in lr))
+        left, right = (self.with_margin(s) if self.loop else s for s in (self.left, self.right))
+        pcm = array.array("h", (round(v * g) for lr in zip(left, right) for v in lr))
         OUT.mkdir(parents=True, exist_ok=True)
         with wave.open(str(OUT / name), "wb") as w:
             w.setnchannels(2)
             w.setsampwidth(2)
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
-        print(f"{name}: {self.n / RATE:.2f} 秒")
+        print(f"{name}: {len(left) / RATE:.2f} 秒")
+
+    @staticmethod
+    def with_margin(s):
+        """前に曲の終わり、後ろに曲の頭を付ける。"""
+        size = round(MARGIN * RATE)
+        return s[-size:] + s + s[:size]
 
 
 # ---- BGM ----
@@ -194,14 +206,17 @@ def bgm(name, sections, bpm, pattern=(0, 2, 1, 3, 0, 2, 3, 1), swing=SWING, rhyt
     pattern は伴奏の弾き順で、長さが 1 小節の 8 分音符の数になる。
     rhythm なら 2 番目のまとまりから軽いリズムを入れる。answer はオルゴールが合いの手を入れるまとまりの番号。
     """
-    eighth, size = 60 / bpm / 2, len(pattern)
+    size = len(pattern)
+    bars = sum(len(c.split()) for c, _, _ in sections)
+    # 1 周を 0.01 秒単位にそろえる（WebGL のループの終わりは 1000 分の 1 秒単位に切り捨てられる）
+    seconds = round(bars * size * 60 / bpm / 2, 2)
+    eighth = seconds / (bars * size)
 
     def at(eighths):
         """曲の先頭から数えた 8 分音符の位置 → 秒。"""
         return (eighths + (swing if eighths % 2 else 0)) * eighth
 
-    bars = sum(len(c.split()) for c, _, _ in sections)
-    mix, rnd, bar = Mix(bars * size * eighth, True), random.Random(7), 0
+    mix, rnd, bar = Mix(seconds, True), random.Random(7), 0
     for si, (chords, melody, leads) in enumerate(sections):
         for chord, line in zip(chords.split(), melody, strict=True):
             top = bar * size
